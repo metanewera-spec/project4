@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>bug_report.log</title>
+<style>
+  :root{
+    --bg:#0a0e0a;
+    --term-bg:#000000;
+    --green:#39ff6a;
+    --green-dim:#1f8c46;
+    --green-dark:#0d3319;
+    --amber:#ffb454;
+    --red:#ff5f5f;
+    --white:#e8ffe8;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    width:100%;height:100%;
+    font-family:"Courier New", monospace;
+    color:var(--green);
+  }
+  .wrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+  .terminal{
+    width:100%;
+    max-width:720px;
+    background:var(--term-bg);
+    border:1px solid var(--green-dark);
+    border-radius:8px;
+    box-shadow: 0 0 40px rgba(57,255,106,0.08), 0 20px 60px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+  .titlebar{
+    background:#111;
+    padding:10px 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:1px solid var(--green-dark);
+  }
+  .dot{width:11px;height:11px;border-radius:50%;}
+  .dot.red{background:#ff5f56;}
+  .dot.yellow{background:#ffbd2e;}
+  .dot.green{background:#27c93f;}
+  .titletext{
+    margin-left:8px;
+    color:#888;
+    font-size:12.5px;
+    letter-spacing:0.5px;
+  }
+  .screen{
+    padding:20px 22px 26px;
+    font-size:14px;
+    line-height:1.65;
+    min-height:340px;
+    max-height:70vh;
+    overflow-y:auto;
+  }
+  .line{
+    white-space:pre-wrap;
+    word-break:break-word;
+    opacity:0;
+    animation: appear 0.15s forwards;
+  }
+  @keyframes appear{ to{opacity:1;} }
+  .prompt-user{color:var(--green);}
+  .path{color:var(--amber);}
+  .err{color:var(--red);}
+  .dim{color:var(--green-dim);}
+  .white{color:var(--white);}
+  .btn-row{
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    background:transparent;
+    color:var(--green);
+    border:1px solid var(--green-dim);
+    padding:9px 16px;
+    font-family:inherit;
+    font-size:13px;
+    border-radius:4px;
+    cursor:pointer;
+    transition: all 0.15s ease;
+    letter-spacing:0.3px;
+  }
+  .btn:hover{
+    background:var(--green-dark);
+    border-color:var(--green);
+    box-shadow: 0 0 12px rgba(57,255,106,0.25);
+  }
+  .btn:active{ transform: scale(0.97); }
+  .cursor{
+    display:inline-block;
+    width:8px;
+    height:15px;
+    background:var(--green);
+    vertical-align:middle;
+    margin-left:2px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink{
+    0%,50%{opacity:1;}
+    50.01%,100%{opacity:0;}
+  }
+  .final{
+    text-align:center;
+    padding:30px 10px 10px;
+  }
+  .final .msg{
+    font-size:clamp(18px,4vw,26px);
+    color:var(--green);
+    text-shadow:0 0 8px rgba(57,255,106,0.5);
+    letter-spacing:0.5px;
+  }
+  .final .sub{
+    margin-top:14px;
+    color:var(--green-dim);
+    font-size:12.5px;
+  }
+  ::-webkit-scrollbar{width:8px;}
+  ::-webkit-scrollbar-thumb{background:var(--green-dark);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="terminal">
+    <div class="titlebar">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <div class="titletext">bash — bug_report.log</div>
+    </div>
+    <div class="screen" id="screen"></div>
+  </div>
+</div>
+
+<script>
+const screen = document.getElementById('screen');
+let delay = 0;
+
+function addLine(html, cls, pause=350){
+  delay += pause;
+  setTimeout(()=>{
+    const div = document.createElement('div');
+    div.className = 'line' + (cls ? ' '+cls : '');
+    div.innerHTML = html;
+    screen.appendChild(div);
+    screen.scrollTop = screen.scrollHeight;
+  }, delay);
+  return delay;
+}
+
+function addAction(fn, pause=400){
+  delay += pause;
+  setTimeout(fn, delay);
+}
+
+// ---- STAGE 1: правдоподобный баг-репорт ----
+addLine('<span class="prompt-user">kay@dev</span><span class="dim">:</span><span class="path">~/projects/render-bug</span><span class="prompt-user">$</span> node reproduce.js', null, 200);
+addLine('<span class="dim">[info]</span> запускаю воспроизведение бага...', 'dim', 500);
+addLine('<span class="err">[error]</span> UncaughtException: Cannot read property <span class="white">\'heart_state\'</span> of undefined', null, 600);
+addLine('    at Module.render (/src/core/emotion_engine.js:42:17)', 'dim', 300);
+addLine('    at processState (/src/core/emotion_engine.js:88:9)', 'dim', 250);
+addLine('    at Object.&lt;anonymous&gt; (/src/index.js:12:3)', 'dim', 250);
+addLine('', null, 200);
+addLine('<span class="dim">[info]</span> стектрейс сохранён в bug_report.log', 'dim', 500);
+addLine('<span class="dim">[info]</span> найдена подозрительная переменная в памяти процесса...', 'dim', 700);
+addLine('', null, 300);
+addLine('<span class="prompt-user">kay@dev</span><span class="dim">:</span><span class="path">~/projects/render-bug</span><span class="prompt-user">$</span> <span id="typed-cmd"></span>', null, 400);
+
+// имитация печати команды пользователем (автоматически, для эффекта)
+addAction(()=>{
+  const el = document.getElementById('typed-cmd');
+  const cmd = 'npm run debug --trace';
+  let i = 0;
+  const t = setInterval(()=>{
+    el.textContent = cmd.slice(0, i+1);
+    i++;
+    if(i >= cmd.length){
+      clearInterval(t);
+      setTimeout(showButton, 400);
+    }
+  }, 55);
+}, 500);
+
+function showButton(){
+  delay += 200;
+  setTimeout(()=>{
+    const div = document.createElement('div');
+    div.className = 'line btn-row';
+    div.innerHTML = '<button class="btn" id="runBtn">▶ выполнить debug</button>';
+    screen.appendChild(div);
+    screen.scrollTop = screen.scrollHeight;
+    document.getElementById('runBtn').addEventListener('click', runDebug);
+  }, delay);
+}
+
+// ---- STAGE 2: сама отладка ----
+function runDebug(){
+  document.getElementById('runBtn').closest('.btn-row').remove();
+  delay = 0;
+
+  addLine('<span class="dim">[debug]</span> инициализация emotion_engine v1.0...', 'dim', 150);
+  addLine('<span class="dim">[debug]</span> сканирую состояние процесса...', 'dim', 500);
+  addLine('<span class="dim">[debug]</span> обнаружена переменная: <span class="white">unread_thoughts_about_you = 847</span>', null, 700);
+  addLine('<span class="err">[warning]</span> значение растёт без остановки с момента последней встречи', null, 700);
+  addLine('<span class="dim">[debug]</span> проверяю причину утечки памяти...', 'dim', 700);
+  addLine('<span class="dim">[debug]</span> причина найдена: <span class="white">ты</span>', null, 900);
+  addLine('', null, 300);
+  addLine('<span class="dim">[debug]</span> применяю патч <span class="white">honesty.patch</span>...', 'dim', 800);
+  addLine('<span class="dim">[debug]</span> компилирую сообщение...', 'dim', 900);
+
+  addAction(showReveal, 1200);
+}
+
+function showReveal(){
+  delay += 300;
+  setTimeout(()=>{
+    const div = document.createElement('div');
+    div.className = 'line final';
+    div.innerHTML = '<div class="msg" id="finalMsg"></div><div class="sub" id="finalSub" style="opacity:0"></div>';
+    screen.appendChild(div);
+    screen.scrollTop = screen.scrollHeight;
+    typeFinal();
+  }, delay);
+}
+
+function typeFinal(){
+  const text = 'ты мне сегодня снился';
+  const el = document.getElementById('finalMsg');
+  let i = 0;
+  const t = setInterval(()=>{
+    el.innerHTML = text.slice(0,i+1) + '<span class="cursor"></span>';
+    i++;
+    if(i >= text.length){
+      clearInterval(t);
+      el.innerHTML = text;
+      setTimeout(typeSecondLine, 600);
+    }
+  }, 90);
+}
+
+function typeSecondLine(){
+  const text2 = 'ты один и я одна, как одинокая луна..';
+  const sub = document.getElementById('finalSub');
+  sub.style.transition = 'opacity 0.8s ease';
+  sub.style.opacity = '1';
+  let i = 0;
+  const t2 = setInterval(()=>{
+    sub.innerHTML = text2.slice(0,i+1) + '<span class="cursor" style="height:11px;"></span>';
+    i++;
+    if(i >= text2.length){
+      clearInterval(t2);
+      sub.innerHTML = text2;
+    }
+  }, 70);
+}
+</script>
+</body>
+</html>
